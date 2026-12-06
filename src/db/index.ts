@@ -205,8 +205,29 @@ export async function insertListings(boardId: number, rows: NewListingRow[]): Pr
        on conflict (board_id, external_id) do nothing`,
       params,
     );
+    await refreshListingUrls(boardId, chunk);
   }
   return inserted;
+}
+
+/**
+ * Sites move their job pages (Bdjobs did in late 2026), and the insert above
+ * keeps existing rows as they are, so follow a changed link on rows we
+ * already hold. Not counted as inserted.
+ */
+async function refreshListingUrls(boardId: number, rows: NewListingRow[]): Promise<void> {
+  if (!rows.length) return;
+  const params: unknown[] = [boardId];
+  const tuples = rows.map((r) => {
+    params.push(r.externalId, r.url);
+    return `($${params.length - 1}::text, $${params.length}::text)`;
+  });
+  await run(
+    `update listings l set url = v.url
+       from (values ${tuples.join(", ")}) as v(external_id, url)
+      where l.board_id = $1 and l.external_id = v.external_id and l.url is distinct from v.url`,
+    params,
+  );
 }
 
 /** External ids of a board's rows that already carry an enriched field. */

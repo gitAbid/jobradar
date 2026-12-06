@@ -230,7 +230,9 @@ export function normalizeBdjobs(payload: unknown): NormalizedListing[] {
       .filter(Boolean)
       .map(String)
       .slice(0, 6),
-    url: j.Jobid ? `https://jobs.bdjobs.com/jobdetails.asp?id=${j.Jobid}&ln=1` : "",
+    // Bdjobs moved job pages to bdjobs.com/h/details/<id> in late 2026; the old
+    // jobs.bdjobs.com/jobdetails.asp link now ends in a 404.
+    url: j.Jobid ? `https://bdjobs.com/h/details/${j.Jobid}?ln=1` : "",
     postedAt: toIsoDate(j.publishDate),
     deadline: toIsoDate(j.deadlineDB ?? j.deadline),
     description: stripHtml(String(j.jobDescription ?? j.eduRec ?? "")),

@@ -192,3 +192,17 @@ describe("BD prefilter", () => {
     expect(pool.filter(isBangladeshRelevant)).toHaveLength(2);
   });
 });
+
+describe("insertListings on rows we already hold", () => {
+  it("follows a changed link without counting the row as new", async () => {
+    const moved = { ...makeRow({ externalId: "bd-dhaka", title: "Backend Engineer", location: "Dhaka, Bangladesh", description: "x" }), url: "https://bdjobs.com/h/details/1?ln=1" };
+    const inserted = await insertListings(boardId, [moved]);
+    expect(inserted).toBe(0);
+    const row = await qOne<{ url: string; title: string }>(
+      "select url, title from listings where board_id = $1 and external_id = 'bd-dhaka'",
+      [boardId],
+    );
+    expect(row?.url).toBe("https://bdjobs.com/h/details/1?ln=1");
+    expect(row?.title).toBe("Backend Engineer");
+  });
+});
