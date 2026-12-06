@@ -660,7 +660,7 @@ async function fetchBdjobs(
 
   // ── enrich thin descriptions via detail pages ─────────────────────────
   // The list API returns only a short teaser (often empty); the full JD
-  // renders on jobdetails.asp (Angular). Enrich up to 50 rows per refresh —
+  // renders on the job page, bdjobs.com/h/details/<id>. Enrich up to 50 rows per refresh —
   // empties and thin teasers first — replacing the stored text whenever the
   // detail page beats it by a margin; rows already carrying skills are
   // skipped so each refresh advances through the catalog.

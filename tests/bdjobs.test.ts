@@ -28,7 +28,7 @@ describe("normalizeBdjobs", () => {
     expect(l.location).toBe("Banani, Bangladesh");
     expect(l.isRemote).toBe(false);
     expect(l.tags).toContain("FullTime");
-    expect(l.url).toContain("jobdetails.asp?id=1524519");
+    expect(l.url).toBe("https://bdjobs.com/h/details/1524519?ln=1");
     expect(l.deadline).toBe(new Date("Sep 19, 2026").toISOString());
   });
 
